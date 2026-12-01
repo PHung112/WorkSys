@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import adminApi from '../../api/adminApi';
+import AdminLoading from '../../components/common/AdminLoading';
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
@@ -13,7 +14,25 @@ export default function AdminDashboardPage() {
   }, []);
 
   if (loading) {
-    return <div className="animate-pulse flex space-x-4"><div className="h-4 bg-outline-variant/30 rounded w-1/4"></div></div>;
+    return (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold text-on-surface">Tổng quan Hệ thống</h2>
+        <div className="bg-surface border border-outline-variant/20 rounded-2xl p-6 shadow-sm">
+          <AdminLoading message="Đang tải dữ liệu tổng quan..." />
+        </div>
+      </div>
+    );
+  }
+
+  if (!stats) {
+    return (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold text-on-surface">Tổng quan Hệ thống</h2>
+        <div className="bg-surface border border-outline-variant/20 rounded-2xl p-8 text-center text-on-surface-variant shadow-sm">
+          Không thể tải dữ liệu tổng quan.
+        </div>
+      </div>
+    );
   }
 
   const statCards = [

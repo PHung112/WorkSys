@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import adminApi from '../../api/adminApi';
 import Pagination from '../../components/common/Pagination';
+import AdminLoading from '../../components/common/AdminLoading';
 
 export default function AdminProjectsPage() {
   const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [keyword, setKeyword] = useState('');
@@ -11,6 +13,7 @@ export default function AdminProjectsPage() {
   const [confirmModal, setConfirmModal] = useState(null); // { type: 'lock'|'delete', project }
 
   const fetchProjects = () => {
+    setLoading(true);
     const params = { page, size: 10 };
     if (search) params.keyword = search;
     adminApi.getProjects(params)
@@ -18,7 +21,8 @@ export default function AdminProjectsPage() {
         setProjects(res.data.content);
         setTotalPages(res.data.totalPages);
       })
-      .catch(err => console.error(err));
+      .catch(err => console.error(err))
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -80,55 +84,65 @@ export default function AdminProjectsPage() {
               </tr>
             </thead>
             <tbody>
-              {projects.map(project => (
-                <tr key={project.id} className="border-b border-outline-variant/10 hover:bg-surface-container-lowest transition-colors">
-                  <td className="px-6 py-4">
-                    <p className="font-semibold text-on-surface">{project.name}</p>
-                    <p className="text-xs text-on-surface-variant truncate w-48">{project.description}</p>
-                  </td>
-                  <td className="px-6 py-4">{project.adminName}</td>
-                  <td className="px-6 py-4 text-center font-medium">{project.memberCount}</td>
-                  <td className="px-6 py-4 text-center">
-                    <div className="flex flex-col items-center">
-                      <span className="font-medium text-on-surface">{project.completedTasks} / {project.totalTasks}</span>
-                      <div className="w-16 h-1.5 bg-surface-container-high rounded-full mt-1 overflow-hidden">
-                        <div className="h-full bg-primary" style={{ width: `${project.progress}%` }}></div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-center">
-                    {project.archived ? (
-                      <span className="px-2 py-0.5 rounded text-xs font-medium bg-orange-500/10 text-orange-500">Đã khóa</span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded text-xs font-medium bg-green-500/10 text-green-500">Hoạt động</span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <button
-                        onClick={() => setConfirmModal({ type: 'lock', project })}
-                        className={`text-sm px-3 py-1 rounded-lg border ${
-                          project.archived
-                          ? 'border-primary text-primary hover:bg-primary/10'
-                          : 'border-orange-500 text-orange-500 hover:bg-orange-500/10'
-                        } transition-colors`}
-                      >
-                        {project.archived ? 'Mở khóa' : 'Khóa'}
-                      </button>
-                      <button
-                        onClick={() => setConfirmModal({ type: 'delete', project })}
-                        className="text-sm px-3 py-1 rounded-lg border border-error text-error hover:bg-error/10 transition-colors"
-                      >
-                        Xóa
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {projects.length === 0 && (
+              {loading ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-8 text-center text-on-surface-variant">Không tìm thấy dự án nào.</td>
+                  <td colSpan="6" className="px-6 py-4">
+                    <AdminLoading message="Đang tải danh sách dự án..." />
+                  </td>
                 </tr>
+              ) : (
+                <>
+                  {projects.map(project => (
+                    <tr key={project.id} className="border-b border-outline-variant/10 hover:bg-surface-container-lowest transition-colors">
+                      <td className="px-6 py-4">
+                        <p className="font-semibold text-on-surface">{project.name}</p>
+                        <p className="text-xs text-on-surface-variant truncate w-48">{project.description}</p>
+                      </td>
+                      <td className="px-6 py-4">{project.adminName}</td>
+                      <td className="px-6 py-4 text-center font-medium">{project.memberCount}</td>
+                      <td className="px-6 py-4 text-center">
+                        <div className="flex flex-col items-center">
+                          <span className="font-medium text-on-surface">{project.completedTasks} / {project.totalTasks}</span>
+                          <div className="w-16 h-1.5 bg-surface-container-high rounded-full mt-1 overflow-hidden">
+                            <div className="h-full bg-primary" style={{ width: `${project.progress}%` }}></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        {project.archived ? (
+                          <span className="px-2 py-0.5 rounded text-xs font-medium bg-orange-500/10 text-orange-500">Đã khóa</span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded text-xs font-medium bg-green-500/10 text-green-500">Hoạt động</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => setConfirmModal({ type: 'lock', project })}
+                            className={`text-sm px-3 py-1 rounded-lg border ${
+                              project.archived
+                              ? 'border-primary text-primary hover:bg-primary/10'
+                              : 'border-orange-500 text-orange-500 hover:bg-orange-500/10'
+                            } transition-colors`}
+                          >
+                            {project.archived ? 'Mở khóa' : 'Khóa'}
+                          </button>
+                          <button
+                            onClick={() => setConfirmModal({ type: 'delete', project })}
+                            className="text-sm px-3 py-1 rounded-lg border border-error text-error hover:bg-error/10 transition-colors"
+                          >
+                            Xóa
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {projects.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="px-6 py-8 text-center text-on-surface-variant">Không tìm thấy dự án nào.</td>
+                    </tr>
+                  )}
+                </>
               )}
             </tbody>
           </table>
